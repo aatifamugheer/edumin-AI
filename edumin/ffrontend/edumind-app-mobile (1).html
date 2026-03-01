@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduMind AI — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050A14;
+  --surface: #0C1526;
+  --surface2: #111E35;
+  --surface3: #162540;
+  --accent: #00E5FF;
+  --accent2: #7B4DFF;
+  --accent3: #FF6B35;
+  --gold: #FFD166;
+  --green: #06FF9E;
+  --pink: #FF4D8F;
+  --text: #E8EDF5;
+  --muted: #6B7FA3;
+  --border: rgba(0,229,255,0.1);
+  --border2: rgba(255,255,255,0.06);
+  --danger: #FF4D4D;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; min-height:100vh; overflow-x:hidden; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:4px; }
+::-webkit-scrollbar-track { background:var(--bg); }
+::-webkit-scrollbar-thumb { background:rgba(0,229,255,0.2); border-radius:2px; }
+
+/* ══════════════════════════════════════
+   AUTH SCREEN
+══════════════════════════════════════ */
+#auth-screen {
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  overflow:hidden;
+}
+.auth-bg {
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 60% 60% at 20% 50%, rgba(0,229,255,0.05) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 80% 50%, rgba(123,77,255,0.05) 0%, transparent 70%);
+}
+.auth-grid {
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+  background-size:50px 50px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%, black, transparent);
+}
+.auth-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:2.5rem;
+  width:100%;
+  max-width:420px;
+  position:relative;
+  z-index:2;
+  animation:fadeUp .5s ease both;
+}
+.auth-logo {
+  font-family:'Syne',sans-serif;
+  font-weight:800;
+  font-size:1.6rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  text-align:center;
+  margin-bottom:0.3rem;
+}
+.auth-tagline { text-align:center; color:var(--muted); font-size:0.85rem; margin-bottom:2rem; }
+.auth-tabs { display:flex; background:var(--surface2); border-radius:12px; padding:4px; margin-bottom:1.8rem; }
+.auth-tab {
+  flex:1; padding:.6rem; text-align:center; border-radius:9px; cursor:pointer;
+  font-size:.88rem; font-weight:500; color:var(--muted); transition:all .2s; border:none; background:none;
+}
+.auth-tab.active { background:var(--surface3); color:var(--text); }
+.form-group { margin-bottom:1.1rem; }
+.form-label { display:block; font-size:.8rem; color:var(--muted); margin-bottom:.45rem; letter-spacing:.03em; }
+.form-input {
+  width:100%; background:var(--surface2); border:1px solid var(--border2);
+  border-radius:10px; padding:.75rem 1rem; color:var(--text);
+  font-family:'DM Sans',sans-serif; font-size:.92rem;
+  transition:border-color .2s; outline:none;
+}
+.form-input:focus { border-color:rgba(0,229,255,.3); }
+.form-select { appearance:none; cursor:pointer; }
+.btn-auth {
+  width:100%; padding:.85rem; border-radius:12px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none; color:#fff; font-family:'DM Sans',sans-serif;
+  font-size:.95rem; font-weight:500; cursor:pointer;
+  transition:transform .2s, box-shadow .2s; margin-top:.5rem;
+}
+.btn-auth:hover { transform:translateY(-1px); box-shadow:0 8px 30px rgba(0,229,255,.25); }
+.auth-error { color:var(--danger); font-size:.82rem; margin-top:.8rem; text-align:center; display:none; }
+
+/* ══════════════════════════════════════
+   APP LAYOUT
+══════════════════════════════════════ */
+#app { display:none; min-height:100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  position:fixed; left:0; top:0; bottom:0; width:240px;
+  background:var(--surface); border-right:1px solid var(--border2);
+  display:flex; flex-direction:column; z-index:50; padding:1.5rem 0;
+}
+.sidebar-logo {
+  font-family:'Syne',sans-serif; font-weight:800; font-size:1.2rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+  padding:0 1.5rem; margin-bottom:2rem;
+}
+.nav-section { padding:0 1rem; margin-bottom:.5rem; }
+.nav-section-label { font-size:.68rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); padding:0 .5rem; margin-bottom:.5rem; }
+.nav-item {
+  display:flex; align-items:center; gap:.75rem; padding:.7rem .75rem;
+  border-radius:10px; cursor:pointer; color:var(--muted);
+  font-size:.88rem; font-weight:500; transition:all .2s; border:none; background:none; width:100%; text-align:left;
+}
+.nav-item:hover { background:var(--surface2); color:var(--text); }
+.nav-item.active { background:rgba(0,229,255,.08); color:var(--accent); }
+.nav-item .nav-icon { font-size:1rem; min-width:1.2rem; }
+.sidebar-footer {
+  margin-top:auto; padding:1rem 1.5rem;
+  border-top:1px solid var(--border2);
+}
+.user-info { display:flex; align-items:center; gap:.75rem; }
+.user-avatar {
+  width:34px; height:34px; border-radius:50%;
+  background:linear-gradient(135deg,var(--accent2),var(--accent));
+  display:flex; align-items:center; justify-content:center;
+  font-weight:700; font-size:.85rem; color:#fff; flex-shrink:0;
+}
+.user-name { font-size:.85rem; font-weight:500; }
+.user-role { font-size:.72rem; color:var(--muted); }
+.btn-logout {
+  background:none; border:none; color:var(--muted); cursor:pointer;
+  font-size:.75rem; margin-top:.5rem; padding:0; transition:color .2s;
+}
+.btn-logout:hover { color:var(--danger); }
+
+/* MAIN */
+.main { margin-left:240px; padding:2rem 2.5rem; min-height:100vh; }
+.page { display:none; }
+.page.active { display:block; animation:fadeUp .3s ease both; }
+
+/* PAGE HEADER */
+.page-header { margin-bottom:2rem; }
+.page-title { font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800; letter-spacing:-.02em; margin-bottom:.3rem; }
+.page-sub { color:var(--muted); font-size:.9rem; }
+
+/* CARDS */
+.card {
+  background:var(--surface); border:1px solid var(--border2);
+  border-radius:16px; padding:1.5rem;
+}
+.card-title { font-family:'Syne',sans-serif; font-weight:700; font-size:1rem; margin-bottom:1.2rem; display:flex; align-items:center; gap:.5rem; }
+
+/* STATS ROW */
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.5rem; }
+.stat-card {
+  background:var(--surface); border:1px solid var(--border2); border-radius:14px;
+  padding:1.2rem 1.4rem;
+}
+.stat-val { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; }
+.stat-lbl { font-size:.78rem; color:var(--muted); margin-top:.2rem; }
+
+/* GRID 2 */
+.grid2 { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; }
+.grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; }
+
+/* ── CHAT UI ── */
+.chat-wrap { display:flex; flex-direction:column; height:520px; }
+.chat-controls { display:flex; gap:1rem; margin-bottom:1rem; }
+.chat-messages {
+  flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:.9rem;
+  padding:.5rem; margin-bottom:1rem;
+}
+.msg-row { display:flex; align-items:flex-start; gap:.7rem; }
+.msg-row.user { flex-direction:row-reverse; }
+.msg-avatar {
+  width:30px; height:30px; border-radius:50%; flex-shrink:0;
+  display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700;
+}
+.msg-avatar.ai { background:linear-gradient(135deg,var(--accent2),var(--accent)); color:#fff; }
+.msg-avatar.user { background:var(--surface3); color:var(--muted); }
+.msg-bubble {
+  max-width:75%; padding:.8rem 1rem; border-radius:14px;
+  font-size:.88rem; line-height:1.6;
+}
+.msg-bubble.ai {
+  background:rgba(0,229,255,.06); border:1px solid rgba(0,229,255,.12);
+  border-radius:4px 14px 14px 14px;
+}
+.msg-bubble.user {
+  background:var(--surface2); border:1px solid var(--border2);
+  border-radius:14px 4px 14px 14px;
+}
+.hint-row { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:.6rem; }
+.chip-btn {
+  font-size:.72rem; padding:.28rem .7rem; border-radius:100px;
+  background:rgba(0,229,255,.08); border:1px solid rgba(0,229,255,.15);
+  color:var(--accent); cursor:pointer; transition:background .2s; font-family:'DM Sans',sans-serif;
+}
+.chip-btn:hover { background:rgba(0,229,255,.18); }
+.chat-input-row { display:flex; gap:.75rem; }
+.chat-input {
+  flex:1; background:var(--surface2); border:1px solid var(--border2);
+  border-radius:12px; padding:.75rem 1rem; color:var(--text);
+  font-family:'DM Sans',sans-serif; font-size:.9rem; outline:none; resize:none;
+  transition:border-color .2s;
+}
+.chat-input:focus { border-color:rgba(0,229,255,.3); }
+.btn-send {
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none; border-radius:12px; padding:.75rem 1.2rem;
+  color:#fff; cursor:pointer; font-size:1rem; transition:transform .2s;
+}
+.btn-send:hover { transform:translateY(-1px); }
+.btn-send:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+
+/* ── TYPING INDICATOR ── */
+.typing { display:flex; gap:4px; align-items:center; padding:.5rem 0; }
+.typing span {
+  width:6px; height:6px; border-radius:50%; background:var(--accent);
+  animation:blink 1.2s infinite;
+}
+.typing span:nth-child(2){animation-delay:.2s;} .typing span:nth-child(3){animation-delay:.4s;}
+@keyframes blink { 0%,80%,100%{opacity:.2} 40%{opacity:1} }
+
+/* ── FEEDBACK ── */
+.rubric-grid { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin-bottom:1rem; }
+.rubric-item { background:var(--surface2); border-radius:10px; padding:1rem; }
+.rubric-name { font-size:.78rem; color:var(--muted); margin-bottom:.4rem; }
+.rubric-bar-track { height:4px; background:rgba(255,255,255,.06); border-radius:2px; margin-bottom:.4rem; }
+.rubric-bar-fill { height:100%; border-radius:2px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .8s ease; }
+.rubric-score { font-size:.82rem; font-weight:600; color:var(--accent); }
+.line-comment { background:rgba(255,107,53,.06); border-left:2px solid var(--accent3); border-radius:0 8px 8px 0; padding:.7rem .9rem; margin:.5rem 0; font-size:.83rem; }
+.line-comment .excerpt { color:var(--muted); font-style:italic; margin-bottom:.3rem; font-size:.78rem; }
+
+/* ── SKILL GAP ── */
+.skill-form { display:flex; flex-direction:column; gap:1rem; }
+.skills-input-list { display:flex; flex-direction:column; gap:.6rem; }
+.skill-row { display:flex; gap:.75rem; align-items:center; }
+.skill-row .form-input { flex:2; }
+.skill-row .level-select { flex:1; }
+.btn-add-skill {
+  background:none; border:1px dashed var(--border); border-radius:10px; padding:.6rem;
+  color:var(--muted); cursor:pointer; font-size:.82rem; transition:all .2s; font-family:'DM Sans',sans-serif;
+}
+.btn-add-skill:hover { border-color:var(--accent); color:var(--accent); }
+.gap-bar-row { margin-bottom:1rem; }
+.gap-bar-header { display:flex; justify-content:space-between; font-size:.82rem; margin-bottom:.4rem; }
+.gap-track { height:8px; background:rgba(255,255,255,.05); border-radius:4px; position:relative; overflow:visible; }
+.gap-fill-you { height:100%; border-radius:4px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width 1s ease; }
+.gap-marker { position:absolute; top:0; bottom:0; width:2px; background:rgba(255,209,102,.5); }
+.roadmap-week { background:var(--surface2); border-radius:12px; padding:1.1rem; margin-bottom:.75rem; border-left:3px solid var(--accent2); }
+.week-label { font-family:'Syne',sans-serif; font-weight:700; font-size:.85rem; color:var(--accent2); margin-bottom:.4rem; }
+.week-focus { font-size:.9rem; margin-bottom:.5rem; }
+.week-actions { list-style:none; display:flex; flex-direction:column; gap:.25rem; }
+.week-actions li { font-size:.82rem; color:var(--muted); }
+.week-actions li::before { content:'→ '; color:var(--accent); }
+
+/* ── INTEGRITY ── */
+.score-big { text-align:center; padding:1.5rem 0; }
+.score-circle {
+  width:120px; height:120px; border-radius:50%;
+  border:6px solid var(--surface2); margin:0 auto 1rem;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  position:relative;
+}
+.score-num { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; }
+.score-lbl { font-size:.7rem; color:var(--muted); }
+.flag-item { display:flex; gap:.75rem; background:var(--surface2); border-radius:10px; padding:.9rem; margin-bottom:.6rem; align-items:flex-start; }
+.flag-sev { font-size:.7rem; padding:.2rem .55rem; border-radius:100px; font-weight:600; text-transform:uppercase; letter-spacing:.05em; flex-shrink:0; margin-top:2px; }
+.sev-low { background:rgba(6,255,158,.1); color:var(--green); }
+.sev-medium { background:rgba(255,209,102,.1); color:var(--gold); }
+.sev-high { background:rgba(255,77,77,.1); color:var(--danger); }
+.flag-text { font-size:.85rem; }
+.flag-reason { font-size:.78rem; color:var(--muted); margin-top:.2rem; }
+
+/* ── PLANNER ── */
+.plan-day { background:var(--surface2); border-radius:12px; padding:1.1rem; margin-bottom:.75rem; }
+.plan-day-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.8rem; }
+.plan-day-label { font-family:'Syne',sans-serif; font-weight:700; font-size:.88rem; }
+.plan-day-goal { font-size:.78rem; color:var(--muted); font-style:italic; }
+.plan-sessions { display:flex; flex-direction:column; gap:.45rem; }
+.plan-session { display:flex; gap:.75rem; align-items:center; font-size:.82rem; }
+.session-type {
+  font-size:.68rem; padding:.2rem .55rem; border-radius:100px;
+  font-weight:600; text-transform:uppercase; letter-spacing:.04em; flex-shrink:0;
+}
+.type-learn { background:rgba(0,229,255,.1); color:var(--accent); }
+.type-revise { background:rgba(123,77,255,.1); color:#A78BFA; }
+.type-practice { background:rgba(255,107,53,.1); color:var(--accent3); }
+.type-mock-test { background:rgba(255,77,143,.1); color:var(--pink); }
+.session-dur { color:var(--muted); font-size:.78rem; margin-left:auto; flex-shrink:0; }
+
+/* ── MISC ── */
+.badge { display:inline-flex; align-items:center; gap:.35rem; font-size:.75rem; padding:.3rem .75rem; border-radius:100px; font-weight:500; }
+.badge-green { background:rgba(6,255,158,.1); color:var(--green); border:1px solid rgba(6,255,158,.2); }
+.badge-yellow { background:rgba(255,209,102,.1); color:var(--gold); border:1px solid rgba(255,209,102,.2); }
+.badge-red { background:rgba(255,77,77,.1); color:var(--danger); border:1px solid rgba(255,77,77,.2); }
+.badge-blue { background:rgba(0,229,255,.1); color:var(--accent); border:1px solid rgba(0,229,255,.2); }
+.btn-primary {
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none; border-radius:10px; padding:.7rem 1.4rem;
+  color:#fff; font-family:'DM Sans',sans-serif; font-size:.88rem; font-weight:500; cursor:pointer;
+  transition:transform .2s, box-shadow .2s;
+}
+.btn-primary:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(0,229,255,.2); }
+.btn-primary:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+.btn-ghost2 {
+  background:var(--surface2); border:1px solid var(--border2); border-radius:10px; padding:.7rem 1.2rem;
+  color:var(--muted); font-family:'DM Sans',sans-serif; font-size:.88rem; cursor:pointer; transition:all .2s;
+}
+.btn-ghost2:hover { border-color:var(--accent); color:var(--text); }
+.textarea {
+  width:100%; background:var(--surface2); border:1px solid var(--border2);
+  border-radius:12px; padding:.9rem 1rem; color:var(--text);
+  font-family:'DM Sans',sans-serif; font-size:.88rem; outline:none; resize:vertical;
+  transition:border-color .2s; line-height:1.6;
+}
+.textarea:focus { border-color:rgba(0,229,255,.3); }
+.spinner { display:inline-block; width:18px; height:18px; border:2px solid rgba(255,255,255,.2); border-top-color:var(--accent); border-radius:50%; animation:spin .7s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading-state { display:flex; align-items:center; gap:.75rem; color:var(--muted); font-size:.88rem; padding:1rem 0; }
+.result-panel { display:none; }
+.result-panel.show { display:block; animation:fadeUp .3s ease both; }
+.divider { border:none; border-top:1px solid var(--border2); margin:1.2rem 0; }
+.tag { font-size:.72rem; padding:.22rem .6rem; border-radius:6px; font-weight:500; }
+.tag-high { background:rgba(255,77,77,.15); color:var(--danger); }
+.tag-medium { background:rgba(255,209,102,.15); color:var(--gold); }
+.tag-low { background:rgba(6,255,158,.15); color:var(--green); }
+.empty-state { text-align:center; padding:3rem 1rem; color:var(--muted); font-size:.9rem; }
+.empty-state .empty-icon { font-size:2.5rem; margin-bottom:.75rem; }
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+/* TOAST */
+.toast {
+  position:fixed; bottom:2rem; right:2rem;
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:12px; padding:.8rem 1.2rem;
+  font-size:.85rem; z-index:1000;
+  animation:fadeUp .3s ease both;
+  max-width:320px;
+}
+.toast.hide { animation:fadeUp .3s ease reverse both; }
+/* ══ MOBILE RESPONSIVE ══ */
+@media (max-width: 768px) {
+  /* Hide sidebar, show bottom nav */
+  .sidebar { display:none; }
+  .main { margin-left:0; padding:1rem; padding-bottom:80px; }
+  
+  /* Stats 2 columns on mobile */
+  .stats-row { grid-template-columns:1fr 1fr; gap:.75rem; }
+  
+  /* Stack all grids */
+  .grid2, .grid3 { grid-template-columns:1fr; gap:1rem; }
+  
+  /* Auth card full width */
+  .auth-card { margin:1rem; padding:1.8rem 1.4rem; max-width:100%; }
+  
+  /* Page padding */
+  .page-title { font-size:1.4rem; }
+  
+  /* Chat height smaller on mobile */
+  .chat-wrap { height:400px; }
+  
+  /* Rubric grid single col */
+  .rubric-grid { grid-template-columns:1fr; }
+  
+  /* Skill row stack */
+  .skill-row { flex-direction:column; }
+  .skill-row .form-input, .skill-row .level-select { width:100%; }
+  
+  /* Header */
+  h1 { font-size:2rem; }
+  .hero-ctas { flex-direction:column; align-items:center; }
+  nav { padding:1rem 1.2rem; }
+  .nav-links { display:none; }
+  
+  /* Bottom navigation bar for mobile */
+  .mobile-nav {
+    position:fixed; bottom:0; left:0; right:0; z-index:200;
+    background:var(--surface); border-top:1px solid var(--border2);
+    display:flex; justify-content:space-around; padding:.6rem 0;
+    padding-bottom:calc(.6rem + env(safe-area-inset-bottom));
+  }
+  .mobile-nav-item {
+    display:flex; flex-direction:column; align-items:center; gap:.2rem;
+    color:var(--muted); font-size:.6rem; cursor:pointer;
+    padding:.3rem .6rem; border-radius:8px; border:none; background:none;
+    transition:color .2s;
+  }
+  .mobile-nav-item .mn-icon { font-size:1.3rem; }
+  .mobile-nav-item.active { color:var(--accent); }
+}
+
+@media (min-width: 769px) {
+  .mobile-nav { display:none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-bg"></div>
+  <div class="auth-grid"></div>
+  <div class="auth-card">
+    <div class="auth-logo">EduMind AI</div>
+    <p class="auth-tagline">AI-powered learning for every Indian learner</p>
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+      <button class="auth-tab" onclick="switchTab('register')">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="login-email" class="form-input" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="login-password" class="form-input" placeholder="••••••••">
+      </div>
+      <button class="btn-auth" onclick="doLogin()">Sign In →</button>
+      <p class="auth-error" id="login-error"></p>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" style="display:none">
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <input type="text" id="reg-name" class="form-input" placeholder="Priya Sharma">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="reg-email" class="form-input" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" id="reg-password" class="form-input" placeholder="Min 6 characters">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Preferred Language</label>
+        <select id="reg-lang" class="form-input form-select">
+          <option value="en">English</option>
+          <option value="hi">हिंदी (Hindi)</option>
+          <option value="ta">தமிழ் (Tamil)</option>
+          <option value="bn">বাংলা (Bengali)</option>
+          <option value="te">తెలుగు (Telugu)</option>
+          <option value="kn">ಕನ್ನಡ (Kannada)</option>
+          <option value="mr">मराठी (Marathi)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">I am a</label>
+        <select id="reg-role" class="form-input form-select">
+          <option value="student">Student</option>
+          <option value="educator">Educator</option>
+        </select>
+      </div>
+      <button class="btn-auth" onclick="doRegister()">Create Account →</button>
+      <p class="auth-error" id="reg-error"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════ -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">EduMind AI</div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Learn</div>
+      <button class="nav-item active" onclick="showPage('dashboard')">
+        <span class="nav-icon">🏠</span> Dashboard
+      </button>
+      <button class="nav-item" onclick="showPage('coach')">
+        <span class="nav-icon">🎯</span> AI Coach
+      </button>
+      <button class="nav-item" onclick="showPage('feedback')">
+        <span class="nav-icon">📝</span> Feedback
+      </button>
+      <button class="nav-item" onclick="showPage('planner')">
+        <span class="nav-icon">📅</span> Study Planner
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Career</div>
+      <button class="nav-item" onclick="showPage('skillgap')">
+        <span class="nav-icon">📊</span> Skill Gap
+      </button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Integrity</div>
+      <button class="nav-item" onclick="showPage('integrity')">
+        <span class="nav-icon">🔍</span> Check Work
+      </button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar" id="sidebar-avatar">?</div>
+        <div>
+          <div class="user-name" id="sidebar-name">Loading...</div>
+          <div class="user-role" id="sidebar-role">student</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()">← Sign out</button>
+    </div>
+  </nav>
+
+  <div class="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div class="page-title">Welcome back 👋</div>
+        <div class="page-sub" id="dash-greeting">Loading your progress...</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--accent)" id="dash-streak">—</div>
+          <div class="stat-lbl">Day Streak 🔥</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--accent2)" id="dash-sessions">—</div>
+          <div class="stat-lbl">Total Sessions</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--green)" id="dash-readiness">—</div>
+          <div class="stat-lbl">Exam Readiness</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color:var(--gold)" id="dash-topics">—</div>
+          <div class="stat-lbl">Topics Studied</div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-title">📌 Due for Review Today</div>
+          <div id="due-topics-list"><div class="empty-state"><div class="empty-icon">✅</div>Nothing due! Start studying a topic.</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">🚀 Quick Actions</div>
+          <div style="display:flex;flex-direction:column;gap:.75rem;margin-top:.5rem;">
+            <button class="btn-primary" style="text-align:left" onclick="showPage('coach')">🎯 Start AI Coaching Session</button>
+            <button class="btn-ghost2" onclick="showPage('feedback')">📝 Submit Work for Feedback</button>
+            <button class="btn-ghost2" onclick="showPage('skillgap')">📊 Analyze Skill Gap</button>
+            <button class="btn-ghost2" onclick="showPage('planner')">📅 Generate Study Plan</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── AI COACH ── -->
+    <div class="page" id="page-coach">
+      <div class="page-header">
+        <div class="page-title">🎯 AI Coach</div>
+        <div class="page-sub">Socratic tutoring with stepwise hints — in your language</div>
+      </div>
+
+      <div class="grid2" style="align-items:start">
+        <div class="card">
+          <div class="card-title">Session Setup</div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input type="text" id="coach-subject" class="form-input" placeholder="e.g. Computer Science, Maths">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Topic</label>
+            <input type="text" id="coach-topic" class="form-input" placeholder="e.g. Recursion, Calculus, Photosynthesis">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Hint Level</label>
+            <select id="coach-hint" class="form-input form-select">
+              <option value="1">1 — Guiding Question</option>
+              <option value="2">2 — Analogy / Example</option>
+              <option value="3">3 — Partial Solution</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Language</label>
+            <select id="coach-lang" class="form-input form-select">
+              <option value="en">English</option>
+              <option value="hi">हिंदी</option>
+              <option value="ta">தமிழ்</option>
+              <option value="bn">বাংলা</option>
+              <option value="te">తెలుగు</option>
+              <option value="kn">ಕನ್ನಡ</option>
+              <option value="mr">मराठी</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="width:100%" onclick="startCoachSession()">Start Session</button>
+          <hr class="divider">
+          <div class="card-title" style="margin-bottom:.75rem">📊 Mastery Check</div>
+          <div class="form-group">
+            <label class="form-label">Question asked</label>
+            <input type="text" id="mastery-question" class="form-input" placeholder="What is recursion?">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Student's answer</label>
+            <textarea class="textarea" id="mastery-answer" rows="3" placeholder="Type your answer..."></textarea>
+          </div>
+          <button class="btn-ghost2" style="width:100%" onclick="checkMastery()">Check Mastery →</button>
+          <div class="result-panel" id="mastery-result"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" id="coach-session-title">💬 Chat</div>
+          <div class="chat-wrap">
+            <div class="chat-messages" id="chat-messages">
+              <div class="empty-state">
+                <div class="empty-icon">🤖</div>
+                Set up your session and start asking!
+              </div>
+            </div>
+            <div class="chat-input-row">
+              <textarea class="chat-input" id="chat-input" rows="2" placeholder="Ask your question..." onkeydown="handleChatKey(event)"></textarea>
+              <button class="btn-send" id="send-btn" onclick="sendMessage()">➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FEEDBACK ── -->
+    <div class="page" id="page-feedback">
+      <div class="page-header">
+        <div class="page-title">📝 Rubric-Aware Feedback</div>
+        <div class="page-sub">Get detailed, criterion-based feedback on essays, code, labs, and more</div>
+      </div>
+      <div class="grid2" style="align-items:start">
+        <div class="card">
+          <div class="card-title">Submit Your Work</div>
+          <div class="form-group">
+            <label class="form-label">Type</label>
+            <select id="fb-type" class="form-input form-select">
+              <option value="essay">Essay</option>
+              <option value="code">Code</option>
+              <option value="lab">Lab Report</option>
+              <option value="presentation">Presentation Notes</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input type="text" id="fb-subject" class="form-input" placeholder="e.g. English, Physics, Python">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your Work</label>
+            <textarea class="textarea" id="fb-content" rows="12" placeholder="Paste your essay, code, or report here..."></textarea>
+          </div>
+          <button class="btn-primary" style="width:100%" id="fb-btn" onclick="gradeFeedback()">Get AI Feedback →</button>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Feedback Results</div>
+          <div class="result-panel show" id="fb-result">
+            <div class="empty-state"><div class="empty-icon">📋</div>Submit your work to see detailed rubric feedback here.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STUDY PLANNER ── -->
+    <div class="page" id="page-planner">
+      <div class="page-header">
+        <div class="page-title">📅 Study Planner</div>
+        <div class="page-sub">Spaced repetition scheduling + exam readiness insights</div>
+      </div>
+      <div class="grid2" style="align-items:start">
+        <div class="card">
+          <div class="card-title">Generate Plan</div>
+          <div class="form-group">
+            <label class="form-label">Exam Date</label>
+            <input type="date" id="plan-date" class="form-input">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subjects (comma-separated)</label>
+            <input type="text" id="plan-subjects" class="form-input" placeholder="Maths, Physics, Chemistry">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Study hours per day</label>
+            <select id="plan-hours" class="form-input form-select">
+              <option value="2">2 hours</option>
+              <option value="3" selected>3 hours</option>
+              <option value="4">4 hours</option>
+              <option value="5">5 hours</option>
+              <option value="6">6 hours</option>
+            </select>
+          </div>
+          <button class="btn-primary" style="width:100%" id="plan-btn" onclick="generatePlan()">Generate Study Plan →</button>
+          <div class="loading-state" id="plan-loading" style="display:none"><div class="spinner"></div> AI is building your plan...</div>
+        </div>
+        <div class="card" style="max-height:600px;overflow-y:auto">
+          <div class="card-title">📆 Your Plan</div>
+          <div id="plan-result">
+            <div class="empty-state"><div class="empty-icon">📅</div>Generate a plan to see it here.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SKILL GAP ── -->
+    <div class="page" id="page-skillgap">
+      <div class="page-header">
+        <div class="page-title">📊 Skill Gap Analyzer</div>
+        <div class="page-sub">Know exactly where you stand vs. job-market demand</div>
+      </div>
+      <div class="grid2" style="align-items:start">
+        <div class="card">
+          <div class="card-title">Your Profile</div>
+          <div class="form-group">
+            <label class="form-label">Target Role</label>
+            <input type="text" id="sg-role" class="form-input" placeholder="e.g. Data Engineer, Frontend Developer">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Experience</label>
+            <select id="sg-exp" class="form-input form-select">
+              <option value="fresher">Fresher (0 yr)</option>
+              <option value="1-3yr">1–3 years</option>
+              <option value="3yr+">3+ years</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Your Current Skills</label>
+            <div class="skills-input-list" id="skills-list">
+              <div class="skill-row">
+                <input type="text" class="form-input skill-name" placeholder="Skill e.g. Python">
+                <select class="form-input form-select level-select skill-level">
+                  <option value="1">1 – Beginner</option>
+                  <option value="2">2 – Basic</option>
+                  <option value="3" selected>3 – Intermediate</option>
+                  <option value="4">4 – Advanced</option>
+                  <option value="5">5 – Expert</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn-add-skill" style="width:100%;margin-top:.6rem" onclick="addSkillRow()">+ Add Skill</button>
+          </div>
+          <button class="btn-primary" style="width:100%" id="sg-btn" onclick="analyzeGap()">Analyze My Gap →</button>
+          <div class="loading-state" id="sg-loading" style="display:none"><div class="spinner"></div> Analyzing job market data...</div>
+        </div>
+        <div class="card" style="max-height:700px;overflow-y:auto">
+          <div class="card-title">📈 Analysis Results</div>
+          <div id="sg-result">
+            <div class="empty-state"><div class="empty-icon">📊</div>Fill in your profile to see skill gaps and roadmap.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INTEGRITY ── -->
+    <div class="page" id="page-integrity">
+      <div class="page-header">
+        <div class="page-title">🔍 Academic Integrity</div>
+        <div class="page-sub">Originality check, AI-content detection, and citation helper</div>
+      </div>
+      <div class="grid2" style="align-items:start">
+        <div class="card">
+          <div class="card-title">Check Submission</div>
+          <div class="form-group">
+            <label class="form-label">Content Type</label>
+            <select id="int-type" class="form-input form-select">
+              <option value="essay">Essay</option>
+              <option value="code">Code</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Paste Your Work</label>
+            <textarea class="textarea" id="int-content" rows="10" placeholder="Paste the content to check..."></textarea>
+          </div>
+          <button class="btn-primary" style="width:100%" id="int-btn" onclick="checkIntegrity()">Check Integrity →</button>
+          <hr class="divider">
+          <div class="card-title" style="margin-bottom:.75rem">📚 Citation Helper</div>
+          <div class="form-group">
+            <label class="form-label">Citation Style</label>
+            <select id="cite-style" class="form-input form-select">
+              <option value="APA">APA</option>
+              <option value="MLA">MLA</option>
+              <option value="Chicago">Chicago</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Source Info (URL or title + author)</label>
+            <input type="text" id="cite-text" class="form-input" placeholder="Paste URL or describe the source">
+          </div>
+          <button class="btn-ghost2" style="width:100%" onclick="generateCitation()">Generate Citation →</button>
+          <div class="result-panel" id="cite-result"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">📋 Integrity Report</div>
+          <div id="int-result">
+            <div class="empty-state"><div class="empty-icon">🔍</div>Submit your work to see the integrity report.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-nav">
+    <button class="mobile-nav-item active" onclick="showPage('dashboard');setMobileActive(this)">
+      <span class="mn-icon">🏠</span>Home
+    </button>
+    <button class="mobile-nav-item" onclick="showPage('coach');setMobileActive(this)">
+      <span class="mn-icon">🎯</span>Coach
+    </button>
+    <button class="mobile-nav-item" onclick="showPage('feedback');setMobileActive(this)">
+      <span class="mn-icon">📝</span>Feedback
+    </button>
+    <button class="mobile-nav-item" onclick="showPage('skillgap');setMobileActive(this)">
+      <span class="mn-icon">📊</span>Skills
+    </button>
+    <button class="mobile-nav-item" onclick="showPage('integrity');setMobileActive(this)">
+      <span class="mn-icon">🔍</span>Integrity
+    </button>
+    <button class="mobile-nav-item" onclick="showMobileProfile()">
+      <span class="mn-icon">👤</span>Profile
+    </button>
+  </nav>
+
+  <!-- MOBILE PROFILE MODAL -->
+  <div id="mobile-profile-modal" style="display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.7);align-items:flex-end;">
+    <div style="background:var(--surface);border-radius:20px 20px 0 0;padding:2rem;width:100%;border-top:1px solid var(--border2);">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;">
+        <div style="width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent));display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;color:#fff;" id="modal-avatar">?</div>
+        <div>
+          <div style="font-family:Syne,sans-serif;font-weight:700;font-size:1.1rem;" id="modal-name">Loading...</div>
+          <div style="font-size:.82rem;color:var(--muted);" id="modal-email"></div>
+          <div style="font-size:.75rem;color:var(--accent);margin-top:.15rem;" id="modal-role">student</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:.75rem;">
+        <button onclick="showPage('planner');closeMobileProfile();setMobileActive(document.querySelector('.mobile-nav-item'))" style="background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:.9rem 1rem;color:var(--text);font-family:DM Sans,sans-serif;font-size:.9rem;text-align:left;cursor:pointer;">📅 Study Planner</button>
+        <button onclick="doLogout()" style="background:rgba(255,77,77,.08);border:1px solid rgba(255,77,77,.15);border-radius:12px;padding:.9rem 1rem;color:#FF4D4D;font-family:DM Sans,sans-serif;font-size:.9rem;text-align:left;cursor:pointer;">← Sign Out</button>
+        <button onclick="closeMobileProfile()" style="background:none;border:none;color:var(--muted);font-family:DM Sans,sans-serif;font-size:.88rem;padding:.5rem;cursor:pointer;">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div><!-- /app -->
+
+<script>
+// ══════════════════════════════════════
+//  CONFIG — Change this to your backend URL
+// ══════════════════════════════════════
+const API = 'https://edumind-backend-production-0204.up.railway.app/api';
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let token = localStorage.getItem('em_token') || null;
+let user  = JSON.parse(localStorage.getItem('em_user') || 'null');
+let chatHistory = [];
+let coachTopic = '';
+let coachSubject = '';
+
+// ══════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════
+window.onload = () => {
+  if (token && user) bootApp();
+  // Set default exam date to 2 weeks from now
+  const d = new Date(); d.setDate(d.getDate() + 14);
+  document.getElementById('plan-date').value = d.toISOString().split('T')[0];
+};
+
+// ══════════════════════════════════════
+//  AUTH HELPERS
+// ══════════════════════════════════════
+function switchTab(tab) {
+  document.getElementById('login-form').style.display    = tab==='login' ? '' : 'none';
+  document.getElementById('register-form').style.display = tab==='register' ? '' : 'none';
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',(tab==='login'?i===0:i===1)));
+}
+
+async function doLogin() {
+  const email    = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const errEl    = document.getElementById('login-error');
+  errEl.style.display = 'none';
+  try {
+    const data = await api('/auth/login','POST',{email,password},false);
+    saveAuth(data);
+    bootApp();
+  } catch(e) { showErr(errEl, e.message); }
+}
+
+async function doRegister() {
+  const name     = document.getElementById('reg-name').value.trim();
+  const email    = document.getElementById('reg-email').value.trim();
+  const password = document.getElementById('reg-password').value;
+  const language = document.getElementById('reg-lang').value;
+  const role     = document.getElementById('reg-role').value;
+  const errEl    = document.getElementById('reg-error');
+  errEl.style.display='none';
+  try {
+    const data = await api('/auth/register','POST',{name,email,password,language,role},false);
+    saveAuth(data);
+    bootApp();
+  } catch(e) { showErr(errEl, e.message); }
+}
+
+function saveAuth(data) {
+  token = data.token; user = data.user;
+  localStorage.setItem('em_token', token);
+  localStorage.setItem('em_user', JSON.stringify(user));
+}
+
+function doLogout() {
+  localStorage.removeItem('em_token'); localStorage.removeItem('em_user');
+  token=null; user=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('auth-screen').style.display='flex';
+}
+
+// ══════════════════════════════════════
+//  BOOT APP
+// ══════════════════════════════════════
+function bootApp() {
+  document.getElementById('auth-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  // Set user info
+  document.getElementById('sidebar-name').textContent = user.name;
+  document.getElementById('sidebar-role').textContent = user.role;
+  document.getElementById('sidebar-avatar').textContent = user.name[0].toUpperCase();
+  document.getElementById('dash-greeting').textContent = `Good to see you, ${user.name.split(' ')[0]}! Here's your learning overview.`;
+  // Set preferred language in coach
+  document.getElementById('coach-lang').value = user.language || 'en';
+  loadDashboard();
+}
+
+// ══════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  event?.currentTarget?.classList.add('active');
+}
+
+// ══════════════════════════════════════
+//  API HELPER
+// ══════════════════════════════════════
+async function api(path, method='GET', body=null, auth=true) {
+  const headers = { 'Content-Type':'application/json' };
+  if (auth && token) headers['Authorization'] = `Bearer ${token}`;
+  const opts = { method, headers };
+  if (body) opts.body = JSON.stringify(body);
+  const res = await fetch(API+path, opts);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// ══════════════════════════════════════
+//  DASHBOARD
+// ══════════════════════════════════════
+async function loadDashboard() {
+  try {
+    const progress = await api('/progress');
+    document.getElementById('dash-streak').textContent    = (progress.studyStreak||0)+'🔥';
+    document.getElementById('dash-sessions').textContent  = progress.totalSessions||0;
+    document.getElementById('dash-readiness').textContent = (progress.examReadiness||0)+'%';
+    document.getElementById('dash-topics').textContent    = (progress.topics||[]).length;
+    // Today's due topics
+    const today = await api('/planner/today');
+    const list = document.getElementById('due-topics-list');
+    if (today.dueTopics?.length) {
+      list.innerHTML = today.dueTopics.map(t=>`
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:.7rem 0;border-bottom:1px solid var(--border2)">
+          <div>
+            <div style="font-size:.88rem;font-weight:500">${t.topic}</div>
+            <div style="font-size:.75rem;color:var(--muted)">${t.subject} · Mastery: ${t.masteryScore}%</div>
+          </div>
+          <div style="font-size:.78rem;color:var(--muted)">${t.suggestedMinutes}min</div>
+        </div>`).join('');
+    }
+  } catch(e) { /* progress may not exist yet */ }
+}
+
+// ══════════════════════════════════════
+//  AI COACH
+// ══════════════════════════════════════
+function startCoachSession() {
+  coachSubject = document.getElementById('coach-subject').value.trim() || 'General';
+  coachTopic   = document.getElementById('coach-topic').value.trim();
+  if (!coachTopic) return toast('Please enter a topic first');
+  chatHistory = [];
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML = `
+    <div class="msg-row">
+      <div class="msg-avatar ai">E</div>
+      <div class="msg-bubble ai">
+        <strong>Session started!</strong> Topic: <strong>${coachTopic}</strong><br>
+        Ask me anything about this topic and I'll guide you with Socratic hints. 🎯
+      </div>
+    </div>`;
+  document.getElementById('coach-session-title').textContent = `💬 ${coachTopic} — ${coachSubject}`;
+}
+
+function handleChatKey(e) {
+  if (e.key==='Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text  = input.value.trim();
+  if (!text) return;
+  if (!coachTopic) return toast('Start a session first (set topic and click Start)');
+
+  input.value='';
+  const btn = document.getElementById('send-btn');
+  btn.disabled=true;
+
+  appendMsg('user', text, user.name[0]);
+  chatHistory.push({ role:'user', content:text });
+
+  // Typing indicator
+  const typingId = 'typing-'+Date.now();
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML += `<div id="${typingId}" class="msg-row"><div class="msg-avatar ai">E</div><div class="msg-bubble ai"><div class="typing"><span></span><span></span><span></span></div></div></div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+
+  try {
+    const data = await api('/coach/chat','POST',{
+      topic: coachTopic,
+      subject: coachSubject,
+      messages: chatHistory,
+      hintLevel: parseInt(document.getElementById('coach-hint').value),
+      language: document.getElementById('coach-lang').value
+    });
+
+    document.getElementById(typingId)?.remove();
+    chatHistory.push({ role:'assistant', content:data.reply });
+    appendMsg('ai', data.reply, 'E', true);
+  } catch(e) {
+    document.getElementById(typingId)?.remove();
+    appendMsg('ai', '⚠️ Error: '+e.message, 'E');
+  }
+  btn.disabled=false;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function appendMsg(role, text, initial, showChips=false) {
+  const msgs = document.getElementById('chat-messages');
+  const chips = showChips ? `<div class="hint-row">
+    <button class="chip-btn" onclick="setInput('Can you give me an example?')">Example</button>
+    <button class="chip-btn" onclick="setInput('I still don\\'t understand, can you simplify?')">Simplify</button>
+    <button class="chip-btn" onclick="setInput('Let me try to explain it back to you.')">Explain back</button>
+  </div>` : '';
+  msgs.innerHTML += `
+    <div class="msg-row ${role}">
+      <div class="msg-avatar ${role}">${initial}</div>
+      <div class="msg-bubble ${role}">${text.replace(/\n/g,'<br>')}${chips}</div>
+    </div>`;
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function setInput(text) { document.getElementById('chat-input').value=text; }
+
+async function checkMastery() {
+  const question = document.getElementById('mastery-question').value.trim();
+  const answer   = document.getElementById('mastery-answer').value.trim();
+  if (!question||!answer) return toast('Enter both the question and your answer');
+  if (!coachTopic) return toast('Start a coach session first to set the topic');
+
+  const result = document.getElementById('mastery-result');
+  result.innerHTML='<div class="loading-state"><div class="spinner"></div> Evaluating...</div>';
+  result.classList.add('show');
+
+  try {
+    const data = await api('/coach/mastery-check','POST',{
+      topic:coachTopic, subject:coachSubject, question, studentAnswer:answer
+    });
+    const color = data.masteryScore>=70?'var(--green)':data.masteryScore>=40?'var(--gold)':'var(--danger)';
+    result.innerHTML=`
+      <hr class="divider">
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:.75rem">
+        <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:${color}">${data.masteryScore}%</div>
+        <div>
+          <div style="font-size:.88rem;font-weight:500">${data.correct?'✅ Correct!':'❌ Needs work'}</div>
+          <div style="font-size:.8rem;color:var(--muted)">${data.feedback}</div>
+        </div>
+      </div>
+      ${data.gaps?.length?`<div style="font-size:.8rem;color:var(--muted)">Gaps: ${data.gaps.join(', ')}</div>`:''}
+      ${data.nextTopic?`<div style="font-size:.8rem;margin-top:.5rem">Next: <strong>${data.nextTopic}</strong></div>`:''}`;
+    // Save progress
+    await api('/progress/topic','POST',{topic:coachTopic,subject:coachSubject,score:data.masteryScore});
+  } catch(e) { result.innerHTML=`<p style="color:var(--danger);font-size:.85rem">Error: ${e.message}</p>`; }
+}
+
+// ══════════════════════════════════════
+//  FEEDBACK
+// ══════════════════════════════════════
+async function gradeFeedback() {
+  const content = document.getElementById('fb-content').value.trim();
+  const type    = document.getElementById('fb-type').value;
+  const subject = document.getElementById('fb-subject').value.trim()||'General';
+  if (!content) return toast('Please paste your work first');
+
+  const btn = document.getElementById('fb-btn');
+  btn.textContent='Grading...'; btn.disabled=true;
+
+  try {
+    const data = await api('/feedback/grade','POST',{type,content,subject});
+    const gradeColor = {'A':'var(--green)','B':'var(--accent)','C':'var(--gold)','D':'var(--accent3)','F':'var(--danger)'}[data.grade]||'var(--text)';
+
+    const rubricHtml = Object.values(data.rubricScores||{}).map(r=>`
+      <div class="rubric-item">
+        <div class="rubric-name">${r.name}</div>
+        <div class="rubric-bar-track"><div class="rubric-bar-fill" style="width:${(r.score/r.max)*100}%"></div></div>
+        <div class="rubric-score">${r.score}/${r.max} — <span style="color:var(--muted);font-weight:400">${r.comment}</span></div>
+      </div>`).join('');
+
+    const lineHtml = (data.lineComments||[]).map(c=>`
+      <div class="line-comment">
+        <div class="excerpt">"${c.excerpt}"</div>
+        <div>${c.comment}</div>
+      </div>`).join('');
+
+    document.getElementById('fb-result').innerHTML=`
+      <div style="display:flex;align-items:center;gap:1.5rem;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:1px solid var(--border2)">
+        <div style="font-family:'Syne',sans-serif;font-size:3.5rem;font-weight:800;color:${gradeColor}">${data.grade}</div>
+        <div>
+          <div style="font-size:1.1rem;font-weight:600">${data.overallScore}/100</div>
+          <div style="font-size:.85rem;color:var(--muted);margin-top:.2rem">${data.summary}</div>
+        </div>
+      </div>
+      <div class="rubric-grid">${rubricHtml}</div>
+      ${data.strengths?.length?`<div style="margin:.75rem 0"><div style="font-size:.8rem;color:var(--green);font-weight:600;margin-bottom:.4rem">✓ STRENGTHS</div>${data.strengths.map(s=>`<div style="font-size:.83rem;margin:.25rem 0;color:var(--muted)">• ${s}</div>`).join('')}</div>`:''}
+      ${data.improvements?.length?`<div style="margin:.75rem 0"><div style="font-size:.8rem;color:var(--accent3);font-weight:600;margin-bottom:.4rem">↑ IMPROVEMENTS</div>${data.improvements.map(s=>`<div style="font-size:.83rem;margin:.25rem 0;color:var(--muted)">• ${s}</div>`).join('')}</div>`:''}
+      ${lineHtml?`<div style="margin-top:.75rem"><div style="font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:.4rem">📌 LINE COMMENTS</div>${lineHtml}</div>`:''}`;
+    document.getElementById('fb-result').classList.add('show');
+  } catch(e) { toast('Error: '+e.message); }
+  btn.textContent='Get AI Feedback →'; btn.disabled=false;
+}
+
+// ══════════════════════════════════════
+//  STUDY PLANNER
+// ══════════════════════════════════════
+async function generatePlan() {
+  const examDate = document.getElementById('plan-date').value;
+  const subjects = document.getElementById('plan-subjects').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const hours    = parseInt(document.getElementById('plan-hours').value);
+  if (!examDate||!subjects.length) return toast('Set exam date and subjects');
+
+  document.getElementById('plan-btn').disabled=true;
+  document.getElementById('plan-loading').style.display='flex';
+  document.getElementById('plan-result').innerHTML='';
+
+  try {
+    const data = await api('/planner/generate','POST',{examDate,subjects,hoursPerDay:hours});
+    const daysToShow = Math.min(data.dailyPlans?.length||0, 7);
+    const typeClass = t=>({'learn':'type-learn','revise':'type-revise','practice':'type-practice','mock-test':'type-mock-test'}[t]||'type-learn');
+
+    document.getElementById('plan-result').innerHTML=`
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem">
+        <div>
+          <div style="font-size:.8rem;color:var(--muted)">Exam Readiness Prediction</div>
+          <div style="font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;color:var(--green)">${data.examReadinessScore||0}%</div>
+        </div>
+        <div style="font-size:.8rem;color:var(--muted);text-align:right">${data.totalDays} days · Showing first ${daysToShow}</div>
+      </div>
+      ${data.tips?.length?`<div style="background:rgba(0,229,255,.05);border:1px solid rgba(0,229,255,.12);border-radius:10px;padding:.9rem;margin-bottom:1rem">${data.tips.map(t=>`<div style="font-size:.82rem;color:var(--muted);margin:.2rem 0">💡 ${t}</div>`).join('')}</div>`:''}
+      ${(data.dailyPlans||[]).slice(0,7).map(day=>`
+        <div class="plan-day">
+          <div class="plan-day-header">
+            <div class="plan-day-label">Day ${day.day} — ${day.date}</div>
+          </div>
+          <div style="font-size:.78rem;color:var(--muted);margin-bottom:.75rem;font-style:italic">${day.dailyGoal||''}</div>
+          <div class="plan-sessions">
+            ${(day.sessions||[]).map(s=>`
+              <div class="plan-session">
+                <span class="session-type ${typeClass(s.type)}">${s.type}</span>
+                <span>${s.subject} — ${s.topic}</span>
+                <span class="session-dur">${s.duration}min</span>
+              </div>`).join('')}
+          </div>
+        </div>`).join('')}`;
+  } catch(e) { toast('Error: '+e.message); document.getElementById('plan-result').innerHTML=`<p style="color:var(--danger);font-size:.85rem">Error: ${e.message}</p>`; }
+  document.getElementById('plan-btn').disabled=false;
+  document.getElementById('plan-loading').style.display='none';
+}
+
+// ══════════════════════════════════════
+//  SKILL GAP
+// ══════════════════════════════════════
+function addSkillRow() {
+  const list = document.getElementById('skills-list');
+  const row = document.createElement('div');
+  row.className='skill-row';
+  row.innerHTML=`
+    <input type="text" class="form-input skill-name" placeholder="Skill name">
+    <select class="form-input form-select level-select skill-level">
+      <option value="1">1 – Beginner</option><option value="2">2 – Basic</option>
+      <option value="3" selected>3 – Intermediate</option><option value="4">4 – Advanced</option><option value="5">5 – Expert</option>
+    </select>`;
+  list.appendChild(row);
+}
+
+async function analyzeGap() {
+  const targetRole = document.getElementById('sg-role').value.trim();
+  const experience = document.getElementById('sg-exp').value;
+  if (!targetRole) return toast('Enter your target role');
+
+  const currentSkills = [...document.querySelectorAll('.skill-row')].map(row=>({
+    skill: row.querySelector('.skill-name')?.value.trim(),
+    level: parseInt(row.querySelector('.skill-level')?.value||3)
+  })).filter(s=>s.skill);
+
+  const btn = document.getElementById('sg-btn');
+  btn.disabled=true;
+  document.getElementById('sg-loading').style.display='flex';
+  document.getElementById('sg-result').innerHTML='';
+
+  try {
+    const data = await api('/skill-gap/analyze','POST',{targetRole,experience,currentSkills});
+    const empColor = data.employabilityScore>=70?'var(--green)':data.employabilityScore>=40?'var(--gold)':'var(--danger)';
+
+    const barsHtml = (data.skillAnalysis||[]).map(s=>`
+      <div class="gap-bar-row">
+        <div class="gap-bar-header">
+          <span>${s.skill} <span class="tag tag-${s.priority==='critical'?'high':s.priority==='important'?'medium':'low'}">${s.priority}</span></span>
+          <span style="color:var(--muted);font-size:.78rem">You: ${s.currentLevel}% · Need: ${s.requiredLevel}% · ~${s.timeToClose}</span>
+        </div>
+        <div class="gap-track">
+          <div class="gap-fill-you" style="width:${s.currentLevel}%"></div>
+          <div class="gap-marker" style="left:${s.requiredLevel}%"></div>
+        </div>
+      </div>`).join('');
+
+    const roadmapHtml = (data.roadmap||[]).map(w=>`
+      <div class="roadmap-week">
+        <div class="week-label">Week ${w.week} — ${w.focus}</div>
+        <ul class="week-actions">${(w.actions||[]).map(a=>`<li>${a}</li>`).join('')}</ul>
+        <div style="font-size:.78rem;color:var(--green);margin-top:.5rem">🏁 ${w.milestone}</div>
+      </div>`).join('');
+
+    document.getElementById('sg-result').innerHTML=`
+      <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;padding-bottom:1.2rem;border-bottom:1px solid var(--border2)">
+        <div style="font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;color:${empColor}">${data.employabilityScore}%</div>
+        <div>
+          <div style="font-size:.95rem;font-weight:600">Employability Score</div>
+          <div style="font-size:.8rem;color:var(--muted)">${targetRole} · Market Demand: <strong style="color:var(--text)">${data.marketDemandLevel}</strong></div>
+          ${data.salaryImpact?`<div style="font-size:.78rem;color:var(--green);margin-top:.3rem">💰 After roadmap: ${data.salaryImpact.afterRoadmap}</div>`:''}
+        </div>
+      </div>
+      ${barsHtml?`<div style="margin-bottom:1.5rem"><div style="font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:.75rem">SKILL GAPS <span style="color:var(--gold)">(gold line = required level)</span></div>${barsHtml}</div>`:''}
+      ${data.missingSkills?.length?`<div style="margin-bottom:1.5rem"><div style="font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:.5rem">MISSING SKILLS</div>${data.missingSkills.map(s=>`<div style="font-size:.83rem;margin:.3rem 0">• <strong>${s.skill}</strong> <span class="tag tag-${s.priority==='critical'?'high':'medium'}">${s.priority}</span> — ${s.reason}</div>`).join('')}</div>`:''}
+      ${roadmapHtml?`<div><div style="font-size:.8rem;color:var(--muted);font-weight:600;margin-bottom:.5rem">📍 PERSONALIZED ROADMAP</div>${roadmapHtml}</div>`:''}
+      ${data.topCompaniesHiring?.length?`<div style="margin-top:1rem;font-size:.82rem;color:var(--muted)">🏢 Hiring: ${data.topCompaniesHiring.join(' · ')}</div>`:''}`;
+  } catch(e) { toast('Error: '+e.message); document.getElementById('sg-result').innerHTML=`<p style="color:var(--danger);font-size:.85rem">Error: ${e.message}</p>`; }
+  btn.disabled=false;
+  document.getElementById('sg-loading').style.display='none';
+}
+
+// ══════════════════════════════════════
+//  INTEGRITY
+// ══════════════════════════════════════
+async function checkIntegrity() {
+  const content = document.getElementById('int-content').value.trim();
+  const type    = document.getElementById('int-type').value;
+  if (!content) return toast('Paste your work first');
+
+  const btn = document.getElementById('int-btn');
+  btn.textContent='Checking...'; btn.disabled=true;
+
+  try {
+    const data = await api('/integrity/check','POST',{content,type});
+    const scoreColor = data.originalityScore>=80?'var(--green)':data.originalityScore>=50?'var(--gold)':'var(--danger)';
+    const aiColor    = data.aiGeneratedProbability>=60?'var(--danger)':data.aiGeneratedProbability>=30?'var(--gold)':'var(--green)';
+    const badgeClass = {'Likely Original':'badge-green','Possibly AI-Assisted':'badge-yellow','Likely AI-Generated':'badge-red','Needs Review':'badge-yellow'}[data.verdict]||'badge-blue';
+
+    const flagsHtml = (data.flags||[]).map(f=>`
+      <div class="flag-item">
+        <span class="flag-sev sev-${f.severity}">${f.severity}</span>
+        <div class="flag-text">"${f.text}"<div class="flag-reason">${f.reason}</div></div>
+      </div>`).join('');
+
+    const citeHtml = (data.citationSuggestions||[]).map(c=>`
+      <div style="font-size:.82rem;padding:.5rem 0;border-bottom:1px solid var(--border2)">
+        <div style="color:var(--muted);margin-bottom:.2rem">"${c.claim}"</div>
+        <div>🔍 Search: <em>${c.suggestedSearch}</em></div>
+      </div>`).join('');
+
+    document.getElementById('int-result').innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1.2rem">
+        <div style="text-align:center;background:var(--surface2);border-radius:12px;padding:1.2rem">
+          <div style="font-size:.72rem;color:var(--muted);margin-bottom:.3rem">ORIGINALITY</div>
+          <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:${scoreColor}">${data.originalityScore}%</div>
+        </div>
+        <div style="text-align:center;background:var(--surface2);border-radius:12px;padding:1.2rem">
+          <div style="font-size:.72rem;color:var(--muted);margin-bottom:.3rem">AI-GENERATED PROB.</div>
+          <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;color:${aiColor}">${data.aiGeneratedProbability}%</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1rem">
+        <span class="badge ${badgeClass}">● ${data.verdict}</span>
+        <span style="font-size:.82rem;color:var(--muted)">${data.summary}</span>
+      </div>
+      ${flagsHtml?`<div style="margin-bottom:1rem"><div style="font-size:.78rem;color:var(--muted);font-weight:600;margin-bottom:.5rem">FLAGS</div>${flagsHtml}</div>`:'<div class="badge badge-green" style="margin-bottom:1rem">✓ No flags found</div>'}
+      ${citeHtml?`<div><div style="font-size:.78rem;color:var(--muted);font-weight:600;margin-bottom:.5rem">CITATION SUGGESTIONS</div>${citeHtml}</div>`:''}
+      <div style="margin-top:1rem;padding:.75rem;border-radius:10px;background:${data.recommendation==='Pass'?'rgba(6,255,158,.05)':data.recommendation==='Reject'?'rgba(255,77,77,.05)':'rgba(255,209,102,.05)'}">
+        <div style="font-size:.82rem;font-weight:600">Recommendation: <span style="color:${data.recommendation==='Pass'?'var(--green)':data.recommendation==='Reject'?'var(--danger)':'var(--gold)'}">${data.recommendation}</span></div>
+      </div>`;
+  } catch(e) { toast('Error: '+e.message); }
+  btn.textContent='Check Integrity →'; btn.disabled=false;
+}
+
+async function generateCitation() {
+  const text  = document.getElementById('cite-text').value.trim();
+  const style = document.getElementById('cite-style').value;
+  if (!text) return toast('Enter source info first');
+
+  const result = document.getElementById('cite-result');
+  result.innerHTML='<div class="loading-state"><div class="spinner"></div> Generating...</div>';
+  result.classList.add('show');
+
+  try {
+    const data = await api('/integrity/cite','POST',{text,style,sourceType:'website'});
+    result.innerHTML=`
+      <hr class="divider">
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.4rem">${style} CITATION</div>
+      <div style="background:var(--surface2);border-radius:8px;padding:.8rem;font-size:.83rem;line-height:1.6;border-left:2px solid var(--accent)">${data.citation}</div>
+      <div style="font-size:.78rem;color:var(--muted);margin-top:.6rem">In-text: <code style="background:var(--surface2);padding:.1rem .4rem;border-radius:4px">${data.inTextCitation}</code></div>
+      ${data.notes?`<div style="font-size:.75rem;color:var(--gold);margin-top:.4rem">⚠️ ${data.notes}</div>`:''}`;
+  } catch(e) { result.innerHTML=`<p style="color:var(--danger);font-size:.85rem">Error: ${e.message}</p>`; }
+}
+
+// ══════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════
+function toast(msg, duration=3000) {
+  const el = document.createElement('div');
+  el.className='toast'; el.textContent=msg;
+  document.body.appendChild(el);
+  setTimeout(()=>{ el.classList.add('hide'); setTimeout(()=>el.remove(),300); }, duration);
+}
+
+function showErr(el, msg) { el.textContent=msg; el.style.display='block'; }
+
+function showMobileProfile() {
+  const modal = document.getElementById('mobile-profile-modal');
+  modal.style.display = 'flex';
+  if (user) {
+    document.getElementById('modal-avatar').textContent = user.name[0].toUpperCase();
+    document.getElementById('modal-name').textContent = user.name;
+    document.getElementById('modal-email').textContent = user.email;
+    document.getElementById('modal-role').textContent = user.role;
+  }
+}
+
+function closeMobileProfile() {
+  document.getElementById('mobile-profile-modal').style.display = 'none';
+}
+
+function setMobileActive(el) {
+  document.querySelectorAll(".mobile-nav-item").forEach(i=>i.classList.remove("active"));
+  el.classList.add("active");
+}
+</script>
+</body>
+</html>
